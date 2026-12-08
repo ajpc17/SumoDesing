@@ -7,7 +7,7 @@ export default async function Pagos() {
   const { data: t } = await sb.from("talleres").select("id, tasa_bs, tasa_auto").maybeSingle();
   const bcv = await tasaBcv(), auto = t?.tasa_auto ?? true;
   const { data } = await sb.from("pagos").select("*, integrantes(nombre), pedidos(nombre)").order("created_at", { ascending: false });
-  const { data: peds } = await sb.from("pedidos").select("precio_unitario, integrantes(count)").neq("estado", "cobrado");
+  const { data: peds } = await sb.from("pedidos").select("precio_unitario, integrantes(count)").neq("estado", "cobrado").is("cancelado_at", null);
   const importe = ((peds ?? []) as any[]).reduce((s, p) => s + Number(p.precio_unitario) * (p.integrantes?.[0]?.count ?? 0), 0);
   const pagos = ((data ?? []) as any[]).map(p => ({ id: p.id, pedido_id: p.pedido_id, monto: p.monto, metodo: p.metodo, referencia: p.referencia, estado: p.estado, motivo_rechazo: p.motivo_rechazo, comprobante_path: p.comprobante_path, integrante: p.integrantes?.nombre ?? "—", pedido: p.pedidos?.nombre ?? "—" }));
   const paths = pagos.map(p => p.comprobante_path).filter(Boolean) as string[];

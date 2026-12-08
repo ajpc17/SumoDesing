@@ -10,7 +10,7 @@ const Panel2 = ({ icono, titulo, sub, children, der }: any) => (<div className="
   <h3 className="flex items-center gap-2 text-[18px]"><span className="text-brand"><Icono n={icono} /></span>{titulo}</h3>{sub && <p className="mt-0.5 text-sm text-slate-500">{sub}</p>}</div>{der}</div>{children}</div>);
 export default async function Resumen() {
   const sb = supabaseServer();
-  const { data: peds } = await sb.from("pedidos").select("id, nombre, estado, fecha_corte, precio_unitario, costo_unitario, coordinadora_nombre, diseno_aprobado_at, integrantes(count)").neq("estado", "cobrado").order("fecha_corte");
+  const { data: peds } = await sb.from("pedidos").select("id, nombre, estado, fecha_corte, precio_unitario, costo_unitario, coordinadora_nombre, diseno_aprobado_at, integrantes(count)").neq("estado", "cobrado").is("cancelado_at", null).order("fecha_corte");
   const { data: pagos } = await sb.from("pagos").select("monto, estado, created_at, integrantes(nombre)").order("created_at", { ascending: false });
   const { data: inv } = await sb.from("inventario").select("articulo, variante, stock, minimo");
   const P = (peds ?? []) as any[], G = (pagos ?? []) as any[], bajos = ((inv ?? []) as any[]).filter(i => i.stock < i.minimo);

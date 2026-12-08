@@ -8,7 +8,7 @@ export default async function Cuenta({ searchParams }: { searchParams: { v?: str
   const sb = supabaseServer(), v = searchParams.v === "pago" || searchParams.v === "plan" ? searchParams.v : "perfil";
   const { data: { user } } = await sb.auth.getUser();
   const { data: t } = await sb.from("talleres").select("id, nombre, plan, plan_vence").eq("owner_id", user!.id).maybeSingle();
-  const { count: activos } = await sb.from("pedidos").select("id", { count: "exact", head: true }).neq("estado", "cobrado");
+  const { count: activos } = await sb.from("pedidos").select("id", { count: "exact", head: true }).neq("estado", "cobrado").is("cancelado_at", null);
   const { data: sols } = await sb.from("solicitudes_plan").select("plan, monto, estado, created_at").order("created_at", { ascending: false });
   const { data: metodos } = await sb.from("metodos_pago").select("tipo, activo, datos");
   const tab = (on: boolean) => `-mb-px py-2.5 text-sm ${on ? "border-b-2 border-brand font-bold text-brand" : "text-slate-500"}`;

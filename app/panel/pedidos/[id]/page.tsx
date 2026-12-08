@@ -5,6 +5,7 @@ import CopiarEnlace from "@/components/CopiarEnlace";
 import Encabezado from "@/components/Encabezado";
 import DisenoImagen from "@/components/DisenoImagen";
 import EstadoPedido from "@/components/EstadoPedido";
+import AccionesPedido from "@/components/AccionesPedido";
 import Icono from "@/components/Icono";
 import Kpi from "@/components/Kpi";
 import TablaIntegrantes from "@/components/TablaIntegrantes";
@@ -19,16 +20,19 @@ export default async function Detalle({ params, searchParams }: { params: { id: 
   const precio = Number(p.precio_unitario), total = ints.length * precio;
   const ok = ints.flatMap(i => i.pagos).filter((g: any) => g.estado === "pagado"), pagado = ok.reduce((s: number, g: any) => s + Number(g.monto), 0);
   const pagaron = new Set(ok.map((g: any) => g.integrante_id)).size, d = dias(p.fecha_corte);
+  const cancelado = !!p.cancelado_at, editable = !cancelado && ["cotizado", "anticipo_recibido"].includes(p.estado);
   const caja = "rounded-2xl border border-linea bg-white p-5";
   return (<>
     <Link href="/panel/pedidos" className="text-sm text-brand">← Pedidos grupales</Link>
     <div className="mt-3"><Encabezado eyebrow={`Pedido / ${String(p.producto).toUpperCase()}`} titulo={p.nombre}
       sub={<>{p.coordinadora_nombre ? `Coordinadora: ${p.coordinadora_nombre}` : "Sin coordinadora asignada"}</>}>
-      <a href="#enlace" className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white">Compartir enlace</a></Encabezado></div>
+      {!cancelado && <a href="#enlace" className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white">Compartir enlace</a>}</Encabezado></div>
+    {cancelado && <p className="mt-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700"><b>Pedido cancelado.</b> El enlace del grupo está cerrado y no cuenta para el límite de tu plan.</p>}
+    {editable && <div className="mt-3"><AccionesPedido p={{ id: p.id, nombre: p.nombre, fecha_corte: p.fecha_corte, coordinadora_nombre: p.coordinadora_nombre, precio_unitario: Number(p.precio_unitario), tieneIntegrantes: ints.length > 0 }} /></div>}
     <p className="mt-3 flex items-center gap-2 text-[13px] text-slate-500">Cierre: {corta(p.fecha_corte)} <span className={`rounded-full px-3 py-1 text-xs font-bold ${d <= 4 ? "bg-[#FEF3E2] text-[#B45309]" : "bg-[#EBEEF4] text-[#5B6475]"}`}>{enDias(p.fecha_corte)}</span></p>
     {searchParams.nuevo && <p className="mt-4 rounded-xl border border-green-500 bg-green-50 p-3 text-sm text-green-700">Pedido creado. Comparte el enlace con el grupo.</p>}
     {p.diseno_correccion && <p className="mt-4 rounded-xl border border-amber-400 bg-[#FEF3E2] p-3 text-sm text-[#B45309]"><b>La coordinadora pidió una corrección del diseño:</b> {p.diseno_correccion}</p>}
-    <EstadoPedido id={p.id} estado={p.estado} />
+    {!cancelado && <EstadoPedido id={p.id} estado={p.estado} saldo={Math.max(0, total - pagado)} />}
     <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Kpi t="Integrantes registrados" v={ints.length} icono="users" sub="integrantes en el pedido" /><Kpi t="Total del pedido" v={usd(total)} icono="list" sub={`${ints.length} × ${usd(precio)}`} />
       <Kpi t="Pagos confirmados" v={usd(pagado)} icono="check" color="green" sub={`${pagaron} integrantes`} /><Kpi t="Saldo por cobrar" v={usd(Math.max(0, total - pagado))} icono="card" oscuro sub="Solo se descuentan pagos confirmados" />
@@ -38,7 +42,7 @@ export default async function Detalle({ params, searchParams }: { params: { id: 
         <div className="flex items-start justify-between gap-3"><div><h3 className="flex items-center gap-2 text-[18px]"><span className="text-brand"><Icono n="card" /></span>Integrantes y pagos</h3>
           <p className="mt-0.5 text-sm text-slate-500">Revisa los anticipos antes de pasar a producción.</p></div>
           <Link href={`/panel/pedidos/${p.id}/produccion`} className="rounded-xl border border-linea px-4 py-2 text-sm font-semibold">Hoja de producción</Link></div>
-        <TablaIntegrantes ints={ints} />
+        <TablaIntegrantes ints={ints} precio={precio} slug={p.slug} pedido={p.nombre} activo={!cancelado} />
       </div>
       <div className="space-y-5">
         <div className={caja}><h3 className="flex items-center gap-2 text-[18px]"><span className="text-brand"><Icono n="box" /></span>Resumen para producir</h3><p className="mt-0.5 text-sm text-slate-500">{p.producto}</p>

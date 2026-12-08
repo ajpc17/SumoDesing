@@ -3,20 +3,22 @@ import { redirect } from "next/navigation";
 import Icono from "@/components/Icono";
 import Logo from "@/components/Logo";
 import Migas from "@/components/Migas";
+import ThemeToggle from "@/components/ThemeToggle";
 import Nav, { NavConfig } from "@/components/Nav";
 import { supabaseServer } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Panel del taller · SumoDesign" };
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const sb = supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect("/login");
-  const { data: taller } = await sb.from("talleres").select("nombre, plan").eq("owner_id", user.id).maybeSingle();
-  const { count } = await sb.from("pedidos").select("id", { count: "exact", head: true }).neq("estado", "cobrado");
+  const { data: taller } = await sb.from("talleres").select("nombre, plan, plan_vence").eq("owner_id", user.id).maybeSingle();
+  const { count } = await sb.from("pedidos").select("id", { count: "exact", head: true }).neq("estado", "cobrado").is("cancelado_at", null);
   const { count: pend } = await sb.from("pagos").select("id", { count: "exact", head: true }).eq("estado", "por_confirmar");
   const { data: admin } = await sb.rpc("es_admin");
-  const plan = taller?.plan ?? "gratis", max = plan === "gratis" ? 2 : plan === "basico" ? 10 : 0, n = count ?? 0;
+  const vencido = !!taller?.plan_vence && taller.plan !== "gratis" && taller.plan_vence < new Date().toISOString().slice(0, 10), plan = vencido ? "gratis" : taller?.plan ?? "gratis", max = plan === "gratis" ? 2 : plan === "basico" ? 10 : 0, n = count ?? 0;
   return (
-    <div className="flex min-h-screen">
+    <div className="tema-panel flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 flex-none flex-col bg-navy px-3 py-[22px] text-white md:flex print:!hidden">
         <div className="px-2 pb-4"><Logo variante="oscuro" alto={30} /></div>
         <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -31,7 +33,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           {max > 0 && (<div className="mx-1 mt-3 text-xs text-[#C9D6F2]"><div className="mb-1.5 flex justify-between"><b className="text-white">Plan {plan === "basico" ? "Básico" : "Gratis"}</b><span>{n} de {max} pedidos</span></div>
             <div className="h-1.5 rounded-full bg-[#12306A]"><div className="h-1.5 rounded-full bg-[#6FB1FF]" style={{ width: `${Math.min(100, n / max * 100)}%` }} /></div></div>)}
         </div>
-        <div className="mt-3 flex-none border-t border-[#274A8F] pt-2"><NavConfig /></div>
+        <div className="mt-3 flex-none border-t border-[#274A8F] pt-2"><NavConfig /><ThemeToggle /></div>
         <div className="mt-2 flex-none px-3 text-[13px]">
           <form action="/auth/salir" method="post"><button className="mb-2 flex items-center gap-2 text-[#8FA5D0] hover:text-white"><Icono n="logout" c="h-4 w-4" />Cerrar sesión</button></form>
           <b className="block">{taller?.nombre ?? "Mi taller"}</b><span className="text-[#8FA5D0]">Taller de sublimación</span>

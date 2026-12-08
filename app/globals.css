@@ -7,3 +7,46 @@ h1,h2,h3{font-family:var(--font-manrope),Inter,sans-serif;font-weight:800;letter
 main table thead th{background:#F1F4FA;letter-spacing:.04em;font-size:11px;color:#5B6475}
 main table tbody tr:hover{background:#F8FAFF}
 @media print { @page { size: A4; margin: 12mm; } body { background: #fff !important; } }
+
+/* Tema oscuro: solo dentro del panel del taller (las páginas públicas siempre son claras) */
+html.dark{color-scheme:dark}
+html.dark .tema-panel{background:#0B1220;color:#E6ECF8}
+html.dark .tema-panel .bg-fondo{background:#0B1220}
+html.dark .tema-panel .bg-white,
+html.dark .tema-panel .campo,
+html.dark .tema-panel .btn-g{background:#131E36;color:#E6ECF8}
+html.dark .tema-panel .campo::placeholder{color:#7C8AA8}
+html.dark .tema-panel option{background:#131E36;color:#E6ECF8}
+html.dark .tema-panel [class*="bg-[#EEF2F9]"],
+html.dark .tema-panel [class*="bg-[#EBEEF4]"],
+html.dark .tema-panel [class*="bg-[#F1F4FA]"],
+html.dark .tema-panel [class*="bg-[#EDF0F6]"],
+html.dark .tema-panel [class*="bg-[#E2E8F3]"],
+html.dark .tema-panel [class*="bg-[#DDE3EF]"]{background:#1B2A48;color:#E6ECF8}
+html.dark .tema-panel [class*="bg-[#F5F8FF]"],
+html.dark .tema-panel [class*="bg-[#F2FBF6]"]{background:#182640;color:#E6ECF8}
+html.dark .tema-panel [class*="bg-[#FEF3E2]"],
+html.dark .tema-panel .bg-amber-50{background:#3A2A12}
+html.dark .tema-panel [class*="bg-[#E7F7EE]"],
+html.dark .tema-panel .bg-green-50{background:#10301F}
+html.dark .tema-panel .bg-red-50{background:#3A1620}
+html.dark .tema-panel [class*="bg-[#E8F0FF]"],
+html.dark .tema-panel .bg-blue-50{background:#15284D}
+html.dark .tema-panel .text-navy,
+html.dark .tema-panel h1,
+html.dark .tema-panel h2,
+html.dark .tema-panel h3{color:#E6ECF8}
+html.dark .tema-panel .text-slate-400,
+html.dark .tema-panel .text-slate-500,
+html.dark .tema-panel .text-slate-600,
+html.dark .tema-panel [class*="text-[#5B6475]"]{color:#9AA8C5}
+html.dark .tema-panel [class*="text-[#B45309]"],
+html.dark .tema-panel .text-amber-700{color:#F5B556}
+html.dark .tema-panel [class*="text-[#15803D]"],
+html.dark .tema-panel .text-green-700{color:#4ADE80}
+html.dark .tema-panel .text-red-600,
+html.dark .tema-panel .text-red-700{color:#FF8A8A}
+html.dark .tema-panel .border-linea{border-color:#24324F}
+html.dark .tema-panel .border-red-300{border-color:#7F2A33}
+html.dark .tema-panel main table thead th{background:#1B2A48;color:#9AA8C5}
+html.dark .tema-panel main table tbody tr:hover{background:#18263F}

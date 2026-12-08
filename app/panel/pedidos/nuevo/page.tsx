@@ -12,7 +12,7 @@ export default function NuevoPedido() {
   useEffect(() => { (async () => {
     const { data: ps } = await sb.from("productos").select("nombre, precio, costo").eq("estado", "publicado").order("created_at");
     if (ps?.length) { const l = ps.map((x: any) => ({ nombre: x.nombre, precio: Number(x.precio), costo: Number(x.costo) })); setCat(l); setProd(l[0].nombre); setPrecio(String(l[0].precio)); setCosto(l[0].costo); }
-    const { data: t } = await sb.from("talleres").select("plan").maybeSingle(); const { count } = await sb.from("pedidos").select("id", { count: "exact", head: true }).neq("estado", "cobrado");
+    const { data: t } = await sb.from("talleres").select("plan").maybeSingle(); const { count } = await sb.from("pedidos").select("id", { count: "exact", head: true }).neq("estado", "cobrado").is("cancelado_at", null);
     const max = t?.plan === "gratis" ? 2 : t?.plan === "basico" ? 10 : 0; setLim({ n: count ?? 0, max, plan: t?.plan === "basico" ? "Básico" : "Gratis" }); if (max && (count ?? 0) >= max) setLimite(true);
   })(); }, []); // eslint-disable-line
   async function enviar(ev: React.FormEvent<HTMLFormElement>) {

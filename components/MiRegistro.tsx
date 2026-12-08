@@ -19,7 +19,7 @@ export default function MiRegistro({ id, onSalir }: { id: string; onSalir: () =>
   const cargar = useCallback(async () => {
     const { data } = await sb.rpc("mi_estado", { p_integrante: id });
     if (!data) return onSalir();
-    setD(data); setMonto(prev => prev || String((Number(data.pedido.precio) / 2).toFixed(2)));
+    setD(data); setMonto(prev => { if (prev) return prev; const pr = Number(data.pedido.precio), ya = (data.pagos as any[]).filter(x => x.estado !== "rechazado").reduce((t, x) => t + Number(x.monto), 0); return (ya > 0 ? Math.max(0, pr - ya) : pr / 2).toFixed(2); });
   }, [id]); // eslint-disable-line
   useEffect(() => { cargar(); }, [cargar]);
   if (!d) return <p className="mt-6 text-center text-sm text-slate-500">Cargando tu registro…</p>;
@@ -27,7 +27,7 @@ export default function MiRegistro({ id, onSalir }: { id: string; onSalir: () =>
   const pagado = pagos.filter(p => p.estado !== "rechazado").reduce((s, p) => s + Number(p.monto), 0), falta = Math.max(0, precio - pagado);
   const metodos: { tipo: string; texto?: string }[] = d.metodos.length ? d.metodos : Object.keys(METODOS).map(tipo => ({ tipo }));
   const actual = metodo || metodos[0].tipo, info = metodos.find(m => m.tipo === actual);
-  const abierto = ["cotizado", "anticipo_recibido"].includes(d.pedido.estado), verForm = abierto && falta > 0 && (!pagos.length || estado === "Rechazado" || mostrar);
+  const abierto = ["cotizado", "anticipo_recibido", "en_produccion", "entregado"].includes(d.pedido.estado) && !d.pedido.cancelado, verForm = abierto && falta > 0 && (!pagos.length || estado === "Rechazado" || mostrar);
 
   async function enviar(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -58,13 +58,13 @@ export default function MiRegistro({ id, onSalir }: { id: string; onSalir: () =>
       {fila("Descripción", it.detalle || "—", !it.detalle)}
       {ult && <>{fila("Anticipo", usd(ult.monto))}{fila("Método de pago", METODOS[ult.metodo])}{fila("Número de referencia", ult.referencia || "—", !ult.referencia)}</>}
     </div>
-    <span className={`mt-5 inline-block rounded-full px-5 py-2.5 text-[16px] font-semibold ${PILL[estado]}`}>{estado}</span>
+    <span className={`mt-5 inline-block rounded-full px-5 py-2.5 text-[16px] font-semibold ${PILL[estado]}`}>{estado === "Pagado" && falta > 0.005 ? "Pago parcial" : estado}</span>
     {estado === "Rechazado" && ult?.motivo !== undefined && <p className="mt-4 rounded-2xl bg-red-50 p-4 text-[15px] text-red-700"><b>Motivo del rechazo:</b> {pagos.find(p => p.estado === "rechazado")?.motivo || "El taller no indicó un motivo."}</p>}
-    <div className="mt-4 flex items-start gap-3 rounded-2xl bg-[#E8F0FF] p-4 text-[16px] text-navy"><span className="mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full border-2 border-brand text-xs font-bold text-brand">i</span>{NOTA[estado]}</div>
+    <div className="mt-4 flex items-start gap-3 rounded-2xl bg-[#E8F0FF] p-4 text-[16px] text-navy"><span className="mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full border-2 border-brand text-xs font-bold text-brand">i</span>{estado === "Pagado" && falta > 0.005 ? `El taller confirmó ${usd(pagado)}. Te faltan ${usd(falta)} para completar tu pedido.` : NOTA[estado]}</div>
     {pagos.length > 1 && (<div className="mt-4 rounded-2xl border border-linea bg-white p-4"><p className="text-sm font-bold text-slate-500">Historial de pagos</p>
       {pagos.map((p, i) => (<div key={i} className="mt-3 flex items-center justify-between border-t border-linea pt-3 text-sm"><span>{usd(p.monto)} · {METODOS[p.metodo]}{p.referencia ? ` · ${p.referencia}` : ""}</span><span className={`rounded-full px-3 py-1 text-xs font-bold ${PILL[ETP[p.estado]]}`}>{ETP[p.estado]}</span></div>))}</div>)}
     {estado === "Pagado" && falta > 0 && abierto && !verForm && <p className="mt-3 text-sm text-slate-500">Te faltan {usd(falta)} para completar el pago.</p>}
-    {!verForm && abierto && falta > 0 && pagos.length > 0 && <button onClick={() => setMostrar(true)} className="mt-4 block w-full rounded-2xl border-2 border-brand bg-white py-3.5 text-[16px] font-bold text-brand">Registrar otro anticipo</button>}
+    {!verForm && abierto && falta > 0 && pagos.length > 0 && <button onClick={() => setMostrar(true)} className="mt-4 block w-full rounded-2xl border-2 border-brand bg-white py-3.5 text-[16px] font-bold text-brand">{estado === "Pagado" ? "Pagar lo que falta" : "Registrar otro anticipo"}</button>}
     {verForm && (
       <form onSubmit={enviar} noValidate className="mt-5 rounded-3xl border border-linea bg-white p-6">
         <h3 className="text-[20px]">Registrar anticipo</h3>

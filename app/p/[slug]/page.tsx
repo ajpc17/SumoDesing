@@ -5,6 +5,12 @@ import { corta, dias } from "@/lib/fechas";
 import { urlDiseno } from "@/lib/storage";
 import { supabaseServer } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const { data: p } = await supabaseServer().rpc("pedido_publico", { p_slug: params.slug });
+  if (!p) return { title: "Enlace no válido · SumoDesign" };
+  const titulo = `${p.nombre} · SumoDesign`, desc = `Inscríbete en el pedido “${p.nombre}”${p.coordinadora ? `, organizado por ${p.coordinadora}` : ""}. Elige tu talla y registra tu anticipo.`;
+  return { title: titulo, description: desc, openGraph: { title: titulo, description: desc, ...(p.diseno_imagen ? { images: [urlDiseno(p.diseno_imagen)] } : {}) } };
+}
 const Marco = ({ children }: { children: React.ReactNode }) => (<div className="mx-auto min-h-screen max-w-[480px] bg-fondo">
   <header className="flex items-center justify-between border-b border-linea bg-white px-5 py-4"><Logo alto={30} /><span className="flex items-center gap-2 text-sm text-slate-500"><span className="text-brand"><Icono n="check" c="h-4 w-4" /></span>Sin registro</span></header>
   <main className="px-5 pb-12 pt-6">{children}</main>
@@ -13,7 +19,7 @@ export default async function Inscripcion({ params }: { params: { slug: string }
   const { data: p } = await supabaseServer().rpc("pedido_publico", { p_slug: params.slug });
   const caja = (t: string, d: string) => (<Marco><div className="pt-14 text-center"><h1 className="text-2xl">{t}</h1><p className="mt-2 text-slate-500">{d}</p></div></Marco>);
   if (!p) return caja("Enlace no válido", "Revisa que el enlace esté completo o pídele uno nuevo a tu coordinadora.");
-  if (!p.abierto) return caja("Este pedido ya cerró", `El pedido “${p.nombre}” ya no recibe inscripciones. Habla con tu coordinadora.`);
+  if (!p.abierto) return (<Marco><div className="pt-10 text-center"><h1 className="text-2xl">Este pedido ya cerró</h1><p className="mt-2 text-slate-500">El pedido “{p.nombre}” ya no recibe inscripciones. Habla con tu coordinadora.</p></div><FormIntegrante slug={params.slug} pedido={p.nombre} cerrado /></Marco>);
   const d = dias(p.fecha_corte), queda = d <= 0 ? "Cierra hoy" : d === 1 ? "Te queda 1 día" : `Te quedan ${d} días`;
   return (<Marco>
     <p className="text-xs font-bold uppercase tracking-wider text-brand">Te invitaron a un pedido</p>

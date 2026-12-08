@@ -3,15 +3,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PagoAcciones from "./PagoAcciones";
+import Paginacion from "./Paginacion";
 import { METODOS, usd } from "@/lib/pagos";
 import { supabaseBrowser } from "@/lib/supabase/client";
 type Pago = { id: string; pedido_id: string; monto: number | string; metodo: string; referencia: string | null; estado: string; motivo_rechazo: string | null; comprobante_path: string | null; integrante: string; pedido: string };
 const ET: Record<string, string> = { por_confirmar: "Por confirmar", pagado: "Pagado", rechazado: "Rechazado" };
 const PILL: Record<string, string> = { por_confirmar: "bg-[#FEF3E2] text-[#B45309]", pagado: "bg-[#E7F7EE] text-[#15803D]", rechazado: "bg-red-50 text-red-600" };
+const TAM = 20;
 const bs = (n: number) => n.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export default function ControlPagos({ pagos, urls, tasa, tallerId, importe, tasaAuto, fechaAuto, auto }: { pagos: Pago[]; urls: Record<string, string>; tasa: number; tallerId: string; importe: number; tasaAuto: number | null; fechaAuto: string; auto: boolean }) {
   const sb = supabaseBrowser(), router = useRouter();
-  const [tab, setTab] = useState("Todos"), [q, setQ] = useState(""), [sel, setSel] = useState(pagos.find(p => p.estado === "por_confirmar")?.id ?? pagos[0]?.id), [t, setT] = useState(String(tasa)), [modo, setModo] = useState(auto), [msgT, setMsgT] = useState("");
+  const [tab, setTab] = useState("Todos"), [q, setQ] = useState(""), [sel, setSel] = useState(pagos.find(p => p.estado === "por_confirmar")?.id ?? pagos[0]?.id), [t, setT] = useState(String(tasa)), [modo, setModo] = useState(auto), [msgT, setMsgT] = useState(""), [pag, setPag] = useState(1);
   const filtro = (p: Pago) => tab === "Todos" || ET[p.estado] === tab || (tab === "Pagados" && p.estado === "pagado") || (tab === "Rechazados" && p.estado === "rechazado");
   const lista = pagos.filter(p => filtro(p) && (!q || `${p.integrante} ${p.referencia ?? ""}`.toLowerCase().includes(q.toLowerCase())));
   const cuenta = (x: string) => pagos.filter(p => x === "Todos" || (x === "Por confirmar" && p.estado === "por_confirmar") || (x === "Pagados" && p.estado === "pagado") || (x === "Rechazados" && p.estado === "rechazado")).length;
@@ -36,16 +38,16 @@ export default function ControlPagos({ pagos, urls, tasa, tallerId, importe, tas
       <div className={caja}>
         <div className="flex items-start justify-between gap-3"><div><h3 className="text-[18px]">Movimientos de pago</h3><p className="text-sm text-slate-500">Todos tus pedidos activos</p></div>
           <button onClick={csv} className="rounded-xl border border-linea px-4 py-2 text-sm font-semibold">Exportar</button></div>
-        <div className="mt-4 flex gap-6 border-b border-linea">{["Todos", "Por confirmar", "Pagados", "Rechazados"].map(x => (<button key={x} onClick={() => setTab(x)} className={`-mb-px py-2.5 text-sm ${tab === x ? "border-b-2 border-brand font-bold text-brand" : "text-slate-500"}`}>{x} <span className="ml-1 text-xs">{cuenta(x)}</span></button>))}</div>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por nombre o referencia" className="campo mt-4" />
+        <div className="mt-4 flex gap-6 border-b border-linea">{["Todos", "Por confirmar", "Pagados", "Rechazados"].map(x => (<button key={x} onClick={() => { setTab(x); setPag(1); }} className={`-mb-px py-2.5 text-sm ${tab === x ? "border-b-2 border-brand font-bold text-brand" : "text-slate-500"}`}>{x} <span className="ml-1 text-xs">{cuenta(x)}</span></button>))}</div>
+        <input value={q} onChange={e => { setQ(e.target.value); setPag(1); }} placeholder="Buscar por nombre o referencia" className="campo mt-4" />
         <div className="overflow-x-auto"><table className="mt-4 w-full text-left text-sm"><thead><tr>{["Integrante / Referencia", "Importe", "Equivalente Bs", "Estado", "Acción"].map(h => <th key={h} className="px-3 py-2.5 font-semibold uppercase">{h}</th>)}</tr></thead>
-          <tbody>{lista.map(p => (<tr key={p.id} onClick={() => setSel(p.id)} className={`cursor-pointer border-t border-linea ${p.id === sel ? "bg-[#F5F8FF]" : ""}`}>
+          <tbody>{lista.slice((pag - 1) * TAM, pag * TAM).map(p => (<tr key={p.id} onClick={() => setSel(p.id)} className={`cursor-pointer border-t border-linea ${p.id === sel ? "bg-[#F5F8FF]" : ""}`}>
             <td className="px-3 py-3.5"><b>{p.integrante}</b><small className="block text-xs text-slate-500">{METODOS[p.metodo]}{p.referencia ? ` · Ref. ${p.referencia}` : p.comprobante_path ? "" : " · Sin comprobante"}</small></td>
             <td className="px-3 py-3.5">{usd(p.monto)}</td><td className="px-3 py-3.5">{tn ? `Bs. ${bs(Number(p.monto) * tn)}` : "—"}</td>
             <td className="px-3 py-3.5"><span className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold ${PILL[p.estado]}`}>{ET[p.estado]}</span></td>
             <td className="px-3 py-3.5 font-semibold text-brand">{p.estado === "por_confirmar" ? "Revisar" : p.estado === "pagado" ? "Ver pago" : "Ver detalle"}</td></tr>))}
             {!lista.length && <tr><td colSpan={5} className="px-3 py-10 text-center text-slate-400">{pagos.length ? "Ningún pago coincide con este filtro." : "Aún no hay pagos registrados."}</td></tr>}</tbody></table></div>
-        <p className="mt-3 text-xs text-slate-500">Mostrando {lista.length} de {pagos.length} pagos</p>
+        <Paginacion total={lista.length} pagina={pag} tam={TAM} onPage={setPag} />
       </div>
       <div className="space-y-5">
         <div className={caja}><h3 className="text-[18px]">Tasa del día</h3>

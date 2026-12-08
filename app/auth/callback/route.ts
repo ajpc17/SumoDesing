@@ -4,5 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   if (code) await supabaseServer().auth.exchangeCodeForSession(code);
-  return NextResponse.redirect(new URL("/panel", req.url));
+  const next = req.nextUrl.searchParams.get("next") ?? "";
+  const destino = next.startsWith("/") && !next.startsWith("//") ? next : "/panel";
+  return NextResponse.redirect(new URL(destino, req.url));
 }

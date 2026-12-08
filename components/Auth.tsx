@@ -55,6 +55,7 @@ export default function Auth({ modo }: { modo: "registro" | "login" }) {
         {reg && campo("nombre", "Nombre y apellido", "Tu nombre y apellido")}
         {campo("email", "Correo", "tu@correo.com", "email")}
         {campo("clave", "Contraseña", reg ? "Crea una contraseña" : "Escribe tu contraseña", "password")}
+        {!reg && <div className="mt-2 text-right"><Link href="/recuperar" className="text-sm text-brand">¿Olvidaste tu contraseña?</Link></div>}
         <button className="btn mt-5" disabled={carga}>{carga ? "Un momento…" : reg ? "Crear cuenta" : "Iniciar sesión"}</button>
         <p className="mt-4 text-center text-sm">
           {reg ? <Link href="/login" className="text-brand">¿Ya tienes cuenta? Inicia sesión</Link>

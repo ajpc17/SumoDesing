@@ -1,147 +1,56 @@
-# SumoDesign
+# SumoDesign · MVP (Sprints 1 y 2)
 
-Plataforma web de **pedidos grupales para talleres de sublimación y personalización** en Ciudad Guayana, Venezuela. Permite a un taller (o a una coordinadora de grupo) reunir los pedidos de muchos integrantes en un solo enlace, controlar pagos, aprobar diseños y llevar la producción y el inventario sin depender de chats y hojas de cálculo sueltas.
+Stack del Documento integral: Next.js 14 + Tailwind + Supabase (Postgres, Auth, Storage). Despliegue en Vercel.
 
-Proyecto de la materia Desarrollo Web, UNEG.
+## Puesta en marcha
+1. Crea un proyecto en supabase.com y ejecuta en el SQL Editor, en este orden, los archivos de `supabase/migrations`: 0001_fundaciones, 0002_pedidos_enlace, 0003_pagos, 0004_produccion_inventario, 0005_endurecer_flujo, 0006_tasa_cuenta, 0007_coordinadora, 0008_historial_stock y 0009_catalogo (cada uno una sola vez).
+2. En Authentication → Providers activa **Email** y **Google** (credenciales OAuth de Google Cloud).
+   En URL Configuration agrega `http://localhost:3000/auth/callback` y la URL de producción.
+3. `cp .env.example .env.local` y rellena la URL y la anon key del proyecto.
+4. `npm install` y `npm run dev` → http://localhost:3000
 
----
+## Qué incluye
+- Registro e inicio de sesión (correo y Google) con las mismas pantallas del prototipo.
+- Alta automática del taller (plan Gratis) mediante un trigger en la base de datos.
+- Sesión por cookies, ruta `/panel` protegida y cierre de sesión.
+- Esquema completo del MVP con seguridad por filas (cada taller solo ve lo suyo).
 
-## El problema
+- Sprint 2: crear pedido (H1), enlace único `/p/<código>` (H15) e inscripción del grupo sin cuenta (H2). El grupo solo accede por dos funciones de la base (`pedido_publico`, `inscribir_integrante`), nunca a las tablas. Plan Gratis: máx. 2 pedidos activos.
 
-Los pedidos grupales (uniformes, franelas de promoción, equipos, familias) suelen gestionarse por WhatsApp: tallas dispersas, pagos sin conciliar, diseños aprobados "de palabra" y nadie sabe en qué estado está cada pedido. SumoDesign centraliza todo ese flujo.
+- Sprint 3: el integrante registra su anticipo con comprobante (bucket privado `comprobantes`); el taller confirma o rechaza (con motivo) en Pagos o en el detalle del pedido, configura sus datos de pago y avanza el estado del pedido.
 
-## Roles
+- Sprint 4: inventario con ajustes y lista de compra; “Pasar a En producción” exige anticipo recibido y diseño aprobado, avisa si falta stock y descuenta el inventario; hoja de producción imprimible.
 
-| Rol | Qué hace |
-|---|---|
-| **Dueño del taller** | Gestiona pedidos, catálogo, pagos, producción e inventario desde el panel (`/panel`). |
-| **Coordinadora del grupo** | Recibe un enlace único por pedido (`/c/[token]`), invita a integrantes, sigue el estado y aprueba el diseño. |
-| **Integrante** | Se registra en el pedido con sus datos (talla, cantidad, etc.) y consulta su registro. |
-| **Administrador** | Gestiona planes y cuentas (`/panel/admin`). |
+- Sprint 5: la coordinadora entra con un enlace propio por pedido (`/c/<código>`, sin cuenta): seguimiento de pagos, recordar por WhatsApp, aprobar diseño o pedir corrección y repetir pedido. El taller copia ese enlace desde el detalle del pedido.
 
-## Funcionalidades
+- Sprint 6: Catálogo (precio, costo y ganancia por producto), ganancia estimada en Resumen y en el detalle del pedido, y modal de límite del plan Gratis.
 
-- **Pedidos grupales con enlace único** para la coordinadora, sin necesidad de que cada integrante tenga cuenta del taller.
-- **Registro de integrantes** con tabla de tallas y cantidades por pedido.
-- **Diseño y aprobación**: el taller sube el diseño, la coordinadora lo aprueba desde su enlace.
-- **Pagos**: métodos de pago configurables por taller, bancos, registro y control de pagos, con motivo de rechazo.
-- **Tasa BCV**: conversión de montos a bolívares con la tasa del día.
-- **Seguimiento de estados** del pedido de principio a fin.
-- **Producción**: vista de producción por pedido.
-- **Inventario** con historial de movimientos de stock.
-- **Catálogo** de productos, con página pública por taller (`/p/[slug]`) y ganancia estimada.
-- **Planes** con límites de uso (modal cuando se alcanza el límite).
-- **Repetir pedido** a partir de uno anterior.
-- **Autenticación** con Supabase, panel protegido por middleware.
-- **Páginas legales**: términos y privacidad.
+## Despliegue en Vercel
+1. Sube la carpeta a GitHub (sin `.env.local` ni `node_modules`).
+2. En vercel.com → Add New → Project → importa el repositorio.
+3. En Environment Variables agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_SITE_URL` (la URL que te dé Vercel, por ejemplo `https://tu-app.vercel.app`).
+4. Deploy. Luego en Supabase → Authentication → URL Configuration, pon esa URL en Site URL y agrega `https://tu-app.vercel.app/auth/callback` en Redirect URLs.
+5. Antes de usarlo con clientes reales, vuelve a activar “Confirm email” y conecta el envío de correos.
 
-## Stack
+## Siguiente
+Sprint 6: Catálogo (costos y ganancia), Registro/Login al estilo del Figma, Mi registro del integrante y despliegue.
 
-| Capa | Tecnología |
-|---|---|
-| Framework | Next.js 14 (App Router) |
-| Lenguaje | TypeScript |
-| Estilos | Tailwind CSS + PostCSS |
-| Backend / BD / Auth / Storage | Supabase (PostgreSQL) |
-| Despliegue | Render / Vercel (según configuración) |
+## Sprint 7
+- La coordinadora ve el motivo del rechazo y un panel "Recordar por WhatsApp" con el mensaje listo (copiar o enviar).
+- Un integrante ya inscrito puede continuar con su registro ("Soy yo") para volver a registrar un anticipo.
+- El taller sube la imagen del diseño; la coordinadora solo puede aprobar o pedir corrección cuando existe.
+- Tasa del día automática (BCV vía DolarApi) o manual con botón Guardar.
+- Planes con precios y límites (Gratis 2, Básico 10, Pro sin límite). Pago por Binance (Binance ID) con confirmación manual: ejecuta `select aprobar_plan('<id de la solicitud>');` en el SQL Editor. Define `NEXT_PUBLIC_BINANCE_ID` (tu Binance ID, el número que aparece en Binance > Pay) en `.env.local`.
+- El dueño ya no puede cambiar su propio plan desde el navegador (ejecuta `supabase/migrations/0010_sprint7.sql`).
 
-## Estructura del proyecto
+## Sprint 7b
+- Pantalla del integrante ordenada (confirmación "¡Tu registro fue enviado!") y encabezado del enlace como el Figma.
+- Hoja de producción con la hoja A4 del Figma (resumen por talla, detalle de integrantes, imagen del diseño si existe).
+- Modal "Rechazar anticipo" como el Figma.
+- Corrección: el enlace del grupo ya no dice "ya cerró" tras el primer pago confirmado (ejecuta `supabase/migrations/0011_registro_integrante.sql`).
 
-```
-sumodesign-app/
-├── app/
-│   ├── auth/              # callback y cierre de sesión
-│   ├── c/[token]/         # vista de la coordinadora (enlace único)
-│   ├── p/[slug]/          # catálogo público del taller
-│   ├── panel/             # panel del dueño
-│   │   ├── admin/         # administración de planes y cuentas
-│   │   ├── catalogo/
-│   │   ├── cuenta/
-│   │   ├── inventario/
-│   │   ├── pagos/
-│   │   └── pedidos/       # listado, nuevo, detalle y producción
-│   ├── login/ · registro/
-│   └── privacidad/ · terminos/
-├── components/            # componentes de interfaz reutilizables
-├── lib/                   # lógica compartida (bcv, bancos, estados, fechas, pagos, planes, storage)
-│   └── supabase/          # clientes de Supabase (browser y server)
-├── supabase/migrations/   # esquema de base de datos, numerado
-├── public/                # logos e íconos
-├── middleware.ts          # protección de rutas
-└── iniciar-sumodesign.bat # arranque rápido en Windows
-```
+## Páginas legales
+`/privacidad` y `/terminos` (texto base, revísalo con un abogado). Define `NEXT_PUBLIC_CONTACT_EMAIL` para mostrar tu correo de contacto. Son los enlaces que Google pide en "Información de la marca".
 
-## Instalación
-
-### Requisitos
-
-- Node.js 18 o superior
-- Un proyecto en [Supabase](https://supabase.com)
-
-### Pasos
-
-```bash
-git clone https://github.com/ajpc17/SumoDesing.git
-cd SumoDesing
-npm install
-cp .env.example .env.local
-```
-
-Completa `.env.local` con los datos de tu proyecto de Supabase (URL y claves; revisa `.env.example` para ver los nombres exactos de las variables).
-
-### Base de datos
-
-Ejecuta las migraciones de `supabase/migrations/` **en orden** (de `0001` a `0012`) desde el SQL Editor de Supabase o con la CLI:
-
-```bash
-supabase db push
-```
-
-### Ejecutar en desarrollo
-
-```bash
-npm run dev
-```
-
-La app queda en `http://localhost:3000`. En Windows también puedes usar `iniciar-sumodesign.bat`.
-
-### Build de producción
-
-```bash
-npm run build
-npm start
-```
-
-## Variables de entorno
-
-Ver `.env.example`. Nunca subas `.env.local` al repositorio; ya está excluido en `.gitignore`.
-
-## Roadmap por sprints
-
-| Sprint | Alcance |
-|---|---|
-| 1 | Fundaciones: esquema base, autenticación, panel |
-| 2 | Pedidos con enlace para la coordinadora |
-| 3 | Pagos |
-| 4 | Producción e inventario |
-| 5 | Endurecimiento del flujo, tasa y cuenta, coordinadora, historial de stock |
-| 6 | Catálogo, ganancia estimada, límite del plan |
-| 7 | Mejoras del sprint 7 |
-| 8 | Registro de integrante y administración de planes (MVP actual) |
-
-*Ajusta esta tabla si el alcance real de algún sprint difiere.*
-
-## Documentación del proyecto
-
-El proyecto incluye, fuera del código, Lean Canvas, modelo de ingresos, backlog de historias de usuario, prototipo en Figma, arquitectura C4 y roadmap del MVP.
-
-## Autores
-
-- Arnaldo Perdomo
-- Santiago Sanchez
-
-Universidad Nacional Experimental de Guayana (UNEG), Desarrollo Web, Sección 1. Docente: Karla López.
-
-## Licencia
-
-Proyecto académico. Todos los derechos reservados salvo que se indique lo contrario.
+## Administración de planes
+`/panel/admin` (solo visible para la cuenta administradora). Ejecuta `supabase/migrations/0012_admin_planes.sql` con esa cuenta ya creada: lista los pagos de planes y permite Aprobar o Rechazar con un clic.

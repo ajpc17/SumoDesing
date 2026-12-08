@@ -19,17 +19,21 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 flex-none flex-col bg-navy px-3 py-[22px] text-white md:flex print:!hidden">
         <div className="px-2 pb-4"><Logo variante="oscuro" alto={30} /></div>
-        <p className="mb-2 px-3 text-[11px] tracking-wider text-[#8FA5D0]">ESPACIO DEL TALLER</p>
-        <Nav pagos={pend ?? 0} admin={!!admin} />
-        <Link href="/panel/pedidos/nuevo" className="mx-1 mt-3 rounded-xl bg-brand py-3 text-center text-sm font-bold">+ Nuevo pedido</Link>
-        <div className="mx-1 mt-4 rounded-[14px] border border-[#274A8F] bg-[#12306A] p-3.5 text-[13px] text-[#C9D6F2]">
-          <b className="mb-1 block font-display text-[15px] font-extrabold leading-snug text-white">Menos chats.<br />Más pedidos en orden.</b>Todo tu taller, en un lugar.
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <p className="mb-2 px-3 text-[11px] tracking-wider text-[#8FA5D0]">ESPACIO DEL TALLER</p>
+          <Nav pagos={pend ?? 0} admin={!!admin} />
+          <div className="mx-1 mt-4 hidden rounded-[14px] border border-[#274A8F] bg-[#12306A] p-3.5 text-[13px] text-[#C9D6F2] [@media(min-height:900px)]:block">
+            <b className="mb-1 block font-display text-[15px] font-extrabold leading-snug text-white">Menos chats.<br />Más pedidos en orden.</b>Todo tu taller, en un lugar.
+          </div>
         </div>
-        {max > 0 && (<div className="mx-1 mt-3 text-xs text-[#C9D6F2]"><div className="mb-1.5 flex justify-between"><b className="text-white">Plan {plan === "basico" ? "Básico" : "Gratis"}</b><span>{n} de {max} pedidos</span></div>
-          <div className="h-1.5 rounded-full bg-[#12306A]"><div className="h-1.5 rounded-full bg-[#6FB1FF]" style={{ width: `${Math.min(100, n / max * 100)}%` }} /></div></div>)}
-        <div className="mt-auto"><NavConfig /></div>
-        <div className="mt-3 px-3 text-[13px]">
-          <form action="/auth/salir" method="post"><button className="mb-3 flex items-center gap-2 text-[#8FA5D0]"><Icono n="logout" c="h-4 w-4" />Cerrar sesión</button></form>
+        <div className="flex-none pt-3">
+          <Link href="/panel/pedidos/nuevo" className="mx-1 block rounded-xl bg-brand py-2.5 text-center text-sm font-bold">+ Nuevo pedido</Link>
+          {max > 0 && (<div className="mx-1 mt-3 text-xs text-[#C9D6F2]"><div className="mb-1.5 flex justify-between"><b className="text-white">Plan {plan === "basico" ? "Básico" : "Gratis"}</b><span>{n} de {max} pedidos</span></div>
+            <div className="h-1.5 rounded-full bg-[#12306A]"><div className="h-1.5 rounded-full bg-[#6FB1FF]" style={{ width: `${Math.min(100, n / max * 100)}%` }} /></div></div>)}
+        </div>
+        <div className="mt-3 flex-none border-t border-[#274A8F] pt-2"><NavConfig /></div>
+        <div className="mt-2 flex-none px-3 text-[13px]">
+          <form action="/auth/salir" method="post"><button className="mb-2 flex items-center gap-2 text-[#8FA5D0] hover:text-white"><Icono n="logout" c="h-4 w-4" />Cerrar sesión</button></form>
           <b className="block">{taller?.nombre ?? "Mi taller"}</b><span className="text-[#8FA5D0]">Taller de sublimación</span>
         </div>
       </aside>

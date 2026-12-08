@@ -1,0 +1,9 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-fondo text-navy antialiased}
+.campo{@apply w-full rounded-xl border border-linea bg-white px-4 py-3 text-sm outline-none focus:border-brand}
+.btn{@apply w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white disabled:opacity-60}
+.btn-g{@apply flex w-full items-center justify-center gap-2 rounded-xl border border-linea bg-white py-3 text-sm font-semibold}
+h1,h2,h3{font-family:var(--font-manrope),Inter,sans-serif;font-weight:800;letter-spacing:-.01em}
+main table thead th{background:#F1F4FA;letter-spacing:.04em;font-size:11px;color:#5B6475}
+main table tbody tr:hover{background:#F8FAFF}
+@media print { @page { size: A4; margin: 12mm; } body { background: #fff !important; } }

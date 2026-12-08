@@ -1,2 +1,0 @@
-export const ESTADOS: Record<string, string> = { cotizado: "Cotizado", anticipo_recibido: "Anticipo recibido", en_produccion: "En producción", entregado: "Entregado", cobrado: "Cobrado" };
-export const PILL: Record<string, string> = { cotizado: "bg-[#EBEEF4] text-[#5B6475]", anticipo_recibido: "bg-[#E3E9F5] text-[#34456B]", en_produccion: "bg-brand text-white", entregado: "bg-[#E7F7EE] text-[#15803D]", cobrado: "bg-[#E7F7EE] text-[#15803D]" };

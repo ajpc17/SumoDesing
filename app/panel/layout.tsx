@@ -13,10 +13,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect("/login");
   const { data: taller } = await sb.from("talleres").select("nombre, plan, plan_vence").eq("owner_id", user.id).maybeSingle();
-  const { count } = await sb.from("pedidos").select("id", { count: "exact", head: true }).neq("estado", "cobrado").is("cancelado_at", null);
+  const { data: cupo } = await sb.rpc("mi_cupo");
   const { count: pend } = await sb.from("pagos").select("id", { count: "exact", head: true }).eq("estado", "por_confirmar");
   const { data: admin } = await sb.rpc("es_admin");
-  const vencido = !!taller?.plan_vence && taller.plan !== "gratis" && taller.plan_vence < new Date().toISOString().slice(0, 10), plan = vencido ? "gratis" : taller?.plan ?? "gratis", max = plan === "gratis" ? 2 : plan === "basico" ? 10 : 0, n = count ?? 0;
+  const vencido = !!taller?.plan_vence && taller.plan !== "gratis" && taller.plan_vence < new Date().toISOString().slice(0, 10), plan = vencido ? "gratis" : taller?.plan ?? "gratis", max = plan === "gratis" ? 2 : plan === "basico" ? 10 : 0, n = Number(cupo ?? 0);
   return (
     <div className="tema-panel flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 flex-none flex-col bg-navy px-3 py-[22px] text-white md:flex print:!hidden">

@@ -27,7 +27,7 @@ export default async function Detalle({ params, searchParams }: { params: { id: 
     <div className="mt-3"><Encabezado eyebrow={`Pedido / ${String(p.producto).toUpperCase()}`} titulo={p.nombre}
       sub={<>{p.coordinadora_nombre ? `Coordinadora: ${p.coordinadora_nombre}` : "Sin coordinadora asignada"}</>}>
       {!cancelado && <a href="#enlace" className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white">Compartir enlace</a>}</Encabezado></div>
-    {cancelado && <p className="mt-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700"><b>Pedido cancelado.</b> El enlace del grupo está cerrado y no cuenta para el límite de tu plan.</p>}
+    {cancelado && <p className="mt-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700"><b>Pedido cancelado.</b> El enlace del grupo está cerrado. Sigue ocupando un lugar de tu plan hasta 30 días después de su creación.</p>}
     {editable && <div className="mt-3"><AccionesPedido p={{ id: p.id, nombre: p.nombre, fecha_corte: p.fecha_corte, coordinadora_nombre: p.coordinadora_nombre, precio_unitario: Number(p.precio_unitario), tieneIntegrantes: ints.length > 0 }} /></div>}
     <p className="mt-3 flex items-center gap-2 text-[13px] text-slate-500">Cierre: {corta(p.fecha_corte)} <span className={`rounded-full px-3 py-1 text-xs font-bold ${d <= 4 ? "bg-[#FEF3E2] text-[#B45309]" : "bg-[#EBEEF4] text-[#5B6475]"}`}>{enDias(p.fecha_corte)}</span></p>
     {searchParams.nuevo && <p className="mt-4 rounded-xl border border-green-500 bg-green-50 p-3 text-sm text-green-700">Pedido creado. Comparte el enlace con el grupo.</p>}

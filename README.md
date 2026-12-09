@@ -57,3 +57,6 @@ Sprint 6: Catálogo (costos y ganancia), Registro/Login al estilo del Figma, Mi 
 
 ## Pagos parciales en la vista de la coordinadora
 Ejecuta `supabase/migrations/0016_coordinadora_saldo.sql`. Quien pagó solo una parte aparece como "Parcial · debe US$ X" (ya no como "Pagado"), entra en "Pendientes", y el aviso "Todo pagado" solo sale cuando todos cubrieron el precio. El recordatorio de WhatsApp indica cuánto falta.
+
+## Cupo de pedidos del plan
+Ejecuta `supabase/migrations/0017_cupo_pedidos.sql`. Un pedido ocupa un lugar del plan desde que se crea. El lugar se libera al cobrarlo, o 30 días después de su creación si se cancela. Se quitó "Eliminar pedido" (devolvía el cupo); para corregir un dato se usa Editar. Al crear un pedido con plan Gratis o Básico aparece una confirmación que explica esto.
